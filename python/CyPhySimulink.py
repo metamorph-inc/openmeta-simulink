@@ -5,7 +5,7 @@ import os
 #sys.path.append(r"C:\Program Files\ISIS\Udm\bin")
 #if os.environ.has_key("UDM_PATH"):
 #    sys.path.append(os.path.join(os.environ["UDM_PATH"], "bin"))
-import _winreg as winreg
+import winreg
 with winreg.OpenKey(winreg.HKEY_LOCAL_MACHINE, r"Software\META") as software_meta:
     meta_path, _ = winreg.QueryValueEx(software_meta, "META_PATH")
 sys.path.append(os.path.join(meta_path, 'bin'))
@@ -14,7 +14,7 @@ import datetime
 import os.path
 import pprint
 import shutil
-from cStringIO import StringIO
+from io import StringIO
 
 import udm
 import six
@@ -278,18 +278,18 @@ def invoke(focusObject, rootObject, componentParameters, **kwargs):
         newModel.generate_simulink_execution_code(out)
 
     with open(os.path.join(output_dir, "run.cmd"), "w") as out:
-        out.write("\"{meta_path}\\bin\\Python27\\Scripts\\python.exe\" PopulateTestBenchParams.py\n".format(meta_path=meta_path))
+        out.write("\"{meta_path}\\bin\\Python311\\python.exe\" PopulateTestBenchParams.py\n".format(meta_path=meta_path))
         out.write("matlab.exe -nodisplay -nosplash -nodesktop -wait -r \"diary('matlab.out.txt'), try, run('build_simulink.m'), run('run_simulink.m'), catch me, fprintf('%s / %s\\n',me.identifier,me.message), exit(1), end, exit(0)\"\n")
 
         for script in postprocessScripts:
             basename = os.path.basename(script)
-            out.write("\"{meta_path}\\bin\\Python27\\Scripts\\python.exe\" \"{script_name}\"".format(meta_path=meta_path, script_name=basename))
+            out.write("\"{meta_path}\\bin\\Python311\\python.exe\" \"{script_name}\"".format(meta_path=meta_path, script_name=basename))
 
     componentParameters["runCommand"] = "cmd.exe /c run.cmd"
 
 #CyPhyPython boilerplate stuff
 def log(s):
-    print s
+    print(s)
 try:
     import CyPhyPython # will fail if not running under CyPhyPython
     import cgi
@@ -299,7 +299,7 @@ except ImportError:
     pass
 
 def log_formatted(s):
-    print s
+    print(s)
 try:
     import CyPhyPython # will fail if not running under CyPhyPython
     import cgi
